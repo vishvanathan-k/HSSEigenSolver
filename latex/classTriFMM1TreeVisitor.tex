@@ -1,0 +1,83 @@
+\doxysection{Tri\+FMM1\+Tree\+Visitor Class Reference}
+\hypertarget{classTriFMM1TreeVisitor}{}\label{classTriFMM1TreeVisitor}\index{TriFMM1TreeVisitor@{TriFMM1TreeVisitor}}
+Inheritance diagram for Tri\+FMM1\+Tree\+Visitor:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classTriFMM1TreeVisitor}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classTriFMM1TreeVisitor_a4b06edbc6d8b429d627c61f6ac009a8e}\label{classTriFMM1TreeVisitor_a4b06edbc6d8b429d627c61f6ac009a8e} 
+{\bfseries Tri\+FMM1\+Tree\+Visitor} (const double \texorpdfstring{$\ast$}{*}x, const double \texorpdfstring{$\ast$}{*}y, const double \texorpdfstring{$\ast$}{*}q, int r, int scaling, int fun, const int \texorpdfstring{$\ast$}{*}p\+\_\+org, const double \texorpdfstring{$\ast$}{*}p\+\_\+gap, int p\+\_\+org\+Size, \doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}node)
+\item 
+void \doxymbox{\hyperlink{classTriFMM1TreeVisitor_ac09468f3fcc997788100a4556d1d092e}{Preorder\+Actions}} (\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}node)
+\item 
+void \doxymbox{\hyperlink{classTriFMM1TreeVisitor_a24f2ad16891b0272c883f079d6992cf4}{Leaf\+Node\+Actions}} (\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}node)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classTreeVisitor}{Tree\+Visitor}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Tree\+Visitor} (const double \texorpdfstring{$\ast$}{*}x, const double \texorpdfstring{$\ast$}{*}y, const double \texorpdfstring{$\ast$}{*}q, int r, const int scaling, const int fun, const int \texorpdfstring{$\ast$}{*}p\+\_\+org, const double \texorpdfstring{$\ast$}{*}p\+\_\+gap, const int p\+\_\+org\+Size, \doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}node)
+\item 
+virtual void {\bfseries Postorder\+Actions} (\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}node)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Public Attributes inherited from \doxymbox{\hyperlink{classTreeVisitor}{Tree\+Visitor}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*} {\bfseries root\+Node}
+\item 
+double {\bfseries eta0}
+\item 
+const double \texorpdfstring{$\ast$}{*} {\bfseries dataX}
+\item 
+const double \texorpdfstring{$\ast$}{*} {\bfseries dataY}
+\item 
+int {\bfseries scaling\+Local}
+\item 
+int {\bfseries num\+Terms}
+\item 
+int {\bfseries fun\+Local}
+\item 
+const double \texorpdfstring{$\ast$}{*} {\bfseries dataQ}
+\item 
+const int \texorpdfstring{$\ast$}{*} {\bfseries org}
+\item 
+const double \texorpdfstring{$\ast$}{*} {\bfseries gap}
+\item 
+const int {\bfseries org\+Size}
+\item 
+double \texorpdfstring{$\ast$}{*} {\bfseries result}
+\end{DoxyCompactItemize}
+
+
+\label{classTriFMM1TreeVisitor_doc-func-members}
+\Hypertarget{classTriFMM1TreeVisitor_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classTriFMM1TreeVisitor_a24f2ad16891b0272c883f079d6992cf4}\index{TriFMM1TreeVisitor@{TriFMM1TreeVisitor}!LeafNodeActions@{LeafNodeActions}}
+\index{LeafNodeActions@{LeafNodeActions}!TriFMM1TreeVisitor@{TriFMM1TreeVisitor}}
+\doxysubsubsection{\texorpdfstring{LeafNodeActions()}{LeafNodeActions()}}
+{\footnotesize\ttfamily \label{classTriFMM1TreeVisitor_a24f2ad16891b0272c883f079d6992cf4} 
+void Tri\+FMM1\+Tree\+Visitor::\+\+Leaf\+Node\+Actions (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}}]{node}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}}
+
+
+
+Reimplemented from \doxymbox{\hyperlink{classTreeVisitor}{Tree\+Visitor}}.
+
+\Hypertarget{classTriFMM1TreeVisitor_ac09468f3fcc997788100a4556d1d092e}\index{TriFMM1TreeVisitor@{TriFMM1TreeVisitor}!PreorderActions@{PreorderActions}}
+\index{PreorderActions@{PreorderActions}!TriFMM1TreeVisitor@{TriFMM1TreeVisitor}}
+\doxysubsubsection{\texorpdfstring{PreorderActions()}{PreorderActions()}}
+{\footnotesize\ttfamily \label{classTriFMM1TreeVisitor_ac09468f3fcc997788100a4556d1d092e} 
+void Tri\+FMM1\+Tree\+Visitor::\+\+Preorder\+Actions (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{structVertex}{Vertex}} \texorpdfstring{$\ast$}{*}}]{node}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}}
+
+
+
+Reimplemented from \doxymbox{\hyperlink{classTreeVisitor}{Tree\+Visitor}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+fmm1d\+\_\+local\+\_\+shift\+\_\+2.\+cpp\end{DoxyCompactItemize}

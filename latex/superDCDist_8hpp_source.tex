@@ -1,0 +1,547 @@
+\doxysection{super\+DCDist.\+hpp}
+\hypertarget{superDCDist_8hpp_source}{}\label{superDCDist_8hpp_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ \#include\ <superDC.h>}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}distributedRoutines.h"{}}}
+\DoxyCodeLine{00007\ \doxymbox{\hyperlink{classSDC}{SDC}}\ *dsuperDc(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *btree,\ \textcolor{keywordtype}{int}\ *m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ MPI\_Comm\ process\_grid)}
+\DoxyCodeLine{00008\ \{}
+\DoxyCodeLine{00009\ \ \ \ \ \textcolor{comment}{//\ struct\ timeval\ timeStart,\ timeEnd;}}
+\DoxyCodeLine{00010\ \ \ \ \ \textcolor{comment}{//\ gettimeofday(\&timeStart,\ 0);}}
+\DoxyCodeLine{00011\ \ \ \ \ bt\ =\ btree;}
+\DoxyCodeLine{00012\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Reached\ superDC\(\backslash\)n"{};}}
+\DoxyCodeLine{00013\ \ \ \ \ \textcolor{comment}{//\ Dividing\ Stage}}
+\DoxyCodeLine{00014\ \ \ \ \ resDvd\ =\ divide2(A,\ bt,\ m,\ mSize);}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Success\ Divide\(\backslash\)n"{};}}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{comment}{//\ Conquering\ stage}}
+\DoxyCodeLine{00018\ \ \ \ \ N\ =\ bt-\/>GetNumNodes();}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \ \ \ \ Q0\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}\ *[N];}
+\DoxyCodeLine{00021\ \ \ \ \ q0Sizes\ =\ \textcolor{keyword}{new}\ std::pair<int,\ int>[N];}
+\DoxyCodeLine{00022\ \ \ \ \ Lam\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}\ *[N];}
+\DoxyCodeLine{00023\ \ \ \ \ LamSizes\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[N];}
+\DoxyCodeLine{00024\ \ \ \ \ l\ =\ \textcolor{keyword}{new}\ std::pair<int,\ int>[N];}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ l[k]\ =\ std::make\_pair(0,\ 0);}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \ \ \ \ l[0]\ =\ \{0,\ m[0]\ -\/\ 1\};}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{int}\ it\ =\ 0;}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{int}\ lt\ =\ 0;}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00034\ \ \ \ \ \{}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ std::vector<int>\ ch\ =\ bt-\/>GetChildren(k\ +\ 1);}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ch.size()\ ==\ 0)}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ l[k]\ =\ \{lt,\ lt\ +\ m[it]\ -\/\ 1\};}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ lt\ =\ l[k].second\ +\ 1;}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ \ \ \ \ it\ =\ it\ +\ 1;}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \ \ \ \ l[k]\ =\ \{l[ch[0]\ -\/\ 1].first,\ l[ch[1]\ -\/\ 1].second\};}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00046\ \ \ \ \ \}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ q0Sizes[k]\ =\ std::make\_pair(0,\ 0);}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#if\ defined(DIST)}}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{int}\ nprocs,\ myrank;}
+\DoxyCodeLine{00057\ \ \ \ \ MPI\_Comm\_size(process\_grid,\ \&nprocs);}
+\DoxyCodeLine{00058\ \ \ \ \ MPI\_Comm\_rank(process\_grid,\ \&myrank);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ }
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{comment}{//\ int\ coords[2];}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//\ int\ dims[2];}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{comment}{//\ int\ reorder[2];}}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{comment}{//\ MPI\_Cart\_get(process\_grid,\ 2,\ dims,\ reorder,\ coords);}}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{comment}{//\ int\ my\_col\ =\ coords[1];\ //\ for\ row\ wise\ ordering}}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{comment}{//\ int\ my\_row\ =\ coords[0];}}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//\ Timer\ start}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{double}\ tstart,\ tend;}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \ \ \ \ vector<vector<int>>\ level\_order\_nodes\ =\ bt-\/>nodeAtLvl;}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{int}\ MaxLevel\ =\ (int)(log(nprocs)/log(2));}
+\DoxyCodeLine{00078\ \ \ \ \ vector<vector<int>>\ core\_map(level\_order\_nodes.size());}
+\DoxyCodeLine{00079\ \ \ \ \ vector<vector<int>>\ level\_map(level\_order\_nodes.size());}
+\DoxyCodeLine{00080\ \ \ \ \ core\_map[0].push\_back(0);}
+\DoxyCodeLine{00081\ \ \ \ \ level\_map[0].push\_back(0);}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{if}\ (level\_order\_nodes.size()\ >=\ 2)}
+\DoxyCodeLine{00083\ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ core\_map[1].resize(2);}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ level\_map[1].resize(2);}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ core\_map[1][0]\ =\ 0;}
+\DoxyCodeLine{00087\ \ \ \ \ \ \ \ \ core\_map[1][1]\ =\ 1;}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ level\_map[1][0]\ =\ 0;}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ level\_map[1][1]\ =\ 1;}
+\DoxyCodeLine{00091\ \ \ \ \ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ level\ =\ 2;\ level\ <\ level\_order\_nodes.size();\ level++)}
+\DoxyCodeLine{00094\ \ \ \ \ \{}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ num\_nodes\ =\ (int)pow(2,\ level);}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ core\_map[level].resize(num\_nodes);}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ level\_map[level].resize(num\_nodes);}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ even\_step\ =\ (int)pow(2,\ level-\/1)\ -\/2;}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ i=0;\ i<num\_nodes/2;\ i++)\{}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\%2==0)}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ core\_map[level-\/1][i/2];}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ level\_map[level][core\_map[level-\/1][i/2]]\ =\ i;\ }
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ even\_step+2;}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (level\ >\ MaxLevel)}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ core\_map[level][i-\/1];}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ level\_map[level][even\_step+2]\ =\ i;}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ even\_step+=2;}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ odd\_step\ =\ (int)pow(2,\ level-\/1)\ -\/1;}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ num\_nodes/2;\ i\ <\ num\_nodes;\ i++)}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\%2==0)}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ core\_map[level-\/1][i/2];}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ level\_map[level][core\_map[level-\/1][i/2]]\ =\ i;\ }
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ odd\_step+2;}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (level>MaxLevel)\{}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ core\_map[level][i]\ =\ core\_map[level][i-\/1];}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ level\_map[level][odd\_step+2]\ =\ i;}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ odd\_step+=2;}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00136\ \ \ \ \ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{comment}{//\ print\ out\ level\ order\ tree\ and\ core\ map}}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{comment}{//\ printHssTree(level\_order\_nodes,\ core\_map);}}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{comment}{//\ A\ set\ to\ store\ the\ Qo[indx]\ which\ the\ process\ has}}
+\DoxyCodeLine{00142\ \ \ \ \ set<int>\ Q0\_list;}
+\DoxyCodeLine{00143\ \ \ \ \ tstart\ =\ MPI\_Wtime();}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ level\ =\ level\_order\_nodes.size()\ -\/\ 1;\ level\ >\ MaxLevel;\ level-\/-\/)\{}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ node\_index\ =\ 0;\ node\_index\ <\ level\_order\_nodes[level].size();\ node\_index++)\{}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (core\_map[level][node\_index]\ ==\ myrank)}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ node\ =\ level\_order\_nodes[level][node\_index];}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bt-\/>GetChildren(node).empty())}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node\ -\/\ 1;}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::pair<double\ *,\ double\ *>\ E\ =\ computeLeafEig(make\_pair(resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second),\ resDvd-\/>D[i],\ i);}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ E.first;}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ resDvd-\/>dSizes[i].first;}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ E.second;}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ NULL;}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second\};}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(i);}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00166\ }
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!bt-\/>GetChildren(node).empty())}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<int>\ ch\ =\ bt-\/>GetChildren(node);}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ left\ =\ ch[0];}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ right\ =\ ch[1];}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node\ -\/\ 1;}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ resDvd-\/>Z[i]\ =\ superdcmv\_desc(Q0,\ q0Sizes,\ (resDvd-\/>Z[i]),\ resDvd-\/>zSizes[i],\ bt,\ i,\ 1,\ l,\ fmmTrigger);}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[(LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1])];}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::copy(Lam[left\ -\/\ 1],\ Lam[left\ -\/\ 1]\ +\ LamSizes[left\ -\/\ 1],\ Lam[i]);}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::copy(Lam[right\ -\/\ 1],\ Lam[right\ -\/\ 1]\ +\ LamSizes[right\ -\/\ 1],\ Lam[i]\ +\ LamSizes[left\ -\/\ 1]);}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ (LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1]);}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[left\ -\/\ 1];}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[right\ -\/\ 1];}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[left\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[right\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ r\ =\ resDvd-\/>zSizes[i].second;}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ NULL;}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ *[r];}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::pair<double\ *,\ nonleaf\ **>\ result\ =\ r\_RankOneUpdate(Lam[i],\ LamSizes[i],\ resDvd-\/>zSizes[i],\ resDvd-\/>Z[i],\ n\_leaf,\ r);}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ result.first;}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ result.second;}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>n\_non\_leaf\ =\ r;}
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{1,\ r\};}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(i);}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00202\ \ \ \ \ }
+\DoxyCodeLine{00203\ \ \ \ \ \}}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ level\ =\ MaxLevel;\ level\ >=\ 0;\ level-\/-\/)}
+\DoxyCodeLine{00206\ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ vector<int>\ work\_done;}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ node\_index\ =\ 0;\ node\_index\ <\ level\_order\_nodes[level].size();\ node\_index++)}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (core\_map[level][node\_index]\ ==\ myrank)}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ work\_done.push\_back(node\_index);}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ node\ =\ level\_order\_nodes[level][node\_index];}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bt-\/>GetChildren(node).empty())}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node\ -\/\ 1;}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::pair<double\ *,\ double\ *>\ E\ =\ computeLeafEig(make\_pair(resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second),\ resDvd-\/>D[i],\ i);}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ E.first;}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ resDvd-\/>dSizes[i].first;}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ E.second;}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ NULL;}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second\};}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(i);}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00230\ }
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (!bt-\/>GetChildren(node).empty())}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ vector<int>\ ch\ =\ bt-\/>GetChildren(node);}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ left\ =\ ch[0];}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ right\ =\ ch[1];}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node\ -\/\ 1;}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ resDvd-\/>Z[i]\ =\ superdcmv\_desc(Q0,\ q0Sizes,\ (resDvd-\/>Z[i]),\ resDvd-\/>zSizes[i],\ bt,\ i,\ 1,\ l,\ fmmTrigger);}
+\DoxyCodeLine{00238\ }
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[(LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1])];}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::copy(Lam[left\ -\/\ 1],\ Lam[left\ -\/\ 1]\ +\ LamSizes[left\ -\/\ 1],\ Lam[i]);}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::copy(Lam[right\ -\/\ 1],\ Lam[right\ -\/\ 1]\ +\ LamSizes[right\ -\/\ 1],\ Lam[i]\ +\ LamSizes[left\ -\/\ 1]);}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ (LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1]);}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[left\ -\/\ 1];}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[right\ -\/\ 1];}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[left\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[right\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ r\ =\ resDvd-\/>zSizes[i].second;}
+\DoxyCodeLine{00251\ }
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ NULL;}
+\DoxyCodeLine{00254\ }
+\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ *[r];}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::pair<double\ *,\ nonleaf\ **>\ result\ =\ r\_RankOneUpdate(Lam[i],\ LamSizes[i],\ resDvd-\/>zSizes[i],\ resDvd-\/>Z[i],\ n\_leaf,\ r);}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[i]\ =\ result.first;}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ result.second;}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[i]-\/>n\_non\_leaf\ =\ r;}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{1,\ r\};}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(i);}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00266\ }
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ SEND\_Error;}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (myrank\ >=\ (\textcolor{keywordtype}{int})pow(2,\ level\ -\/\ 1)\ \&\&\ myrank\ <\ (\textcolor{keywordtype}{int})pow(2,\ level)\ \&\&\ level>0)}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \{\ \textcolor{comment}{//\ send}}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ myindx\ =\ level\_map[level][myrank];}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ send\_to\ =\ core\_map[level][myindx\ -\/\ 1];}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ first\ send\ the\ number\ of\ results\ to\ sent}}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ t\ =\ work\_done.size();}
+\DoxyCodeLine{00275\ }
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ first\ send\ contains\ sizes\ and\ if\ sending\ leaf\ or\ node}}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error=\ MPI\_Send((\textcolor{keywordtype}{void}\ *)\&t,\ 1,\ MPI\_INT,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error!=MPI\_SUCCESS)}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}SendError\ at\ 670"{}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00283\ }
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t;\ i++)}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ node\ =\ level\_order\_nodes[level][work\_done[i]];}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ indx\ =\ node\ -\/\ 1;}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ LamSize\ =\ LamSizes[indx];}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ q0\_size\_first\ =\ q0Sizes[indx].first;}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ q0\_size\_second\ =\ q0Sizes[indx].second;}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_leaf\ =\ bt-\/>GetChildren(node).empty();}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *send\_buf\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[6];}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[0]\ =\ indx;}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[1]\ =\ LamSize;}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[2]\ =\ q0\_size\_first;}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[3]\ =\ q0\_size\_second;}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[4]\ =\ is\_leaf;}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ send\_buf[5]\ =\ Q0\_list.size();}
+\DoxyCodeLine{00300\ }
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error=\ MPI\_Send(send\_buf,\ 6,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ send\_buf;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}SendError\ at\ 696"{}}}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00307\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00308\ }
+\DoxyCodeLine{00309\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (is\_leaf)}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Lam[indx],\ LamSize,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}SendError\ at\ 700"{}}}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00318\ }
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Q0[indx]-\/>Q0\_leaf,\ q0\_size\_first\ *\ q0\_size\_second,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}SendError\ at\ 670"{}}}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Lam[indx],\ LamSize,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Lam\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00330\ }
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ Q0\_list\_buff\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[2*Q0\_list.size()];\ \textcolor{keywordtype}{int}\ step=0;}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ x\ :\ Q0\_list)\{}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list\_buff[step]\ =\ x;}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ step++;}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ x\ :\ Q0\_list)\{}
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list\_buff[step]\ =\ Q0[x]-\/>n\_non\_leaf;}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ step++;}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Q0\_list\_buff,\ 2*Q0\_list.size(),\ MPI\_INT,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Q0\_list\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00344\ }
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ Q0\_indx\ :\ Q0\_list)\{}
+\DoxyCodeLine{00346\ }
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ Q0\_indx\_sizes\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[4+Q0[Q0\_indx]-\/>n\_non\_leaf*(12+10+4)+2];}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ serializeQsizes(Q0[Q0\_indx],\ Q0\_indx\_sizes,\ bt-\/>GetChildren(Q0\_indx+1).empty(),\ q0Sizes[Q0\_indx]);}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Q0\_indx\_sizes,\ 4+Q0[Q0\_indx]-\/>n\_non\_leaf*(12+10+4)+2,\ MPI\_INT,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Q0\_sizes\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00351\ }
+\DoxyCodeLine{00352\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bt-\/>GetChildren(Q0\_indx+1).empty())}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00354\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(Q0[Q0\_indx]-\/>Q0\_leaf,\ q0Sizes[Q0\_indx].first*q0Sizes[Q0\_indx].second,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00355\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Q0\_leaf\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00356\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ }
+\DoxyCodeLine{00357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ int\_buff\_sz\ =\ Q0\_indx\_sizes[4+Q0[Q0\_indx]-\/>n\_non\_leaf*(12+10+4)];}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ double\_buff\_sz\ =\ Q0\_indx\_sizes[4+Q0[Q0\_indx]-\/>n\_non\_leaf*(12+10+4)+1];}
+\DoxyCodeLine{00362\ }
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ T\_ORG\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[int\_buff\_sz];}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ double\_buff\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[double\_buff\_sz];}
+\DoxyCodeLine{00365\ }
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ serializeQNonLeaf(Q0[Q0\_indx],\ T\_ORG,\ double\_buff);}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(T\_ORG,\ int\_buff\_sz,\ MPI\_INT,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Lam\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00370\ }
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SEND\_Error\ =\ MPI\_Send(double\_buff,\ double\_buff\_sz,\ MPI\_DOUBLE,\ send\_to,\ 0,\ process\_grid);}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (SEND\_Error\ !=\ MPI\_SUCCESS)\ \{\ cout\ <<\ \textcolor{stringliteral}{"{}Cound\ not\ send\ Lam\ at\ 700,\ rank:\ "{}}\ <<\ myrank\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};\}}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Sending\ sizes\ "{}\ <<\ int\_buff\_sz\ <<\ "{},\ "{}\ <<\ double\_buff\_sz\ <<\ "{}\ myrank\ "{}\ <<\ myrank\ <<\ "{}\ sends\ to\ "{}\ <<\ send\_to\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00375\ }
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ delete[]\ T\_ORG;}}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ delete[]\ double\_buff;}}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ delete[]\ Q0\_indx\_sizes;}}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ delete[]\ Q0\_list\_buff;}}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00388\ \ \ \ \ \ \ \ \ \{\ \textcolor{comment}{//\ recv}}
+\DoxyCodeLine{00389\ }
+\DoxyCodeLine{00390\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (myrank\ <\ (\textcolor{keywordtype}{int})pow(2,\ level)\ \&\&\ level>0)}
+\DoxyCodeLine{00391\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00392\ }
+\DoxyCodeLine{00393\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ myindx\ =\ level\_map[level][myrank];}
+\DoxyCodeLine{00394\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ recv\_from\ =\ core\_map[level][myindx\ +\ 1];}
+\DoxyCodeLine{00395\ }
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ number\ of\ results\ to\ recv}}
+\DoxyCodeLine{00397\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ t\ =\ 0;}
+\DoxyCodeLine{00398\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Status\ status;}
+\DoxyCodeLine{00399\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv((\textcolor{keywordtype}{void}\ *)\&t,\ 1,\ MPI\_INT,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00400\ }
+\DoxyCodeLine{00401\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ t;\ i++)}
+\DoxyCodeLine{00402\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *recv\_sizes\_first\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[6];}
+\DoxyCodeLine{00404\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv((\textcolor{keywordtype}{void}\ *)recv\_sizes\_first,\ 6,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00405\ }
+\DoxyCodeLine{00406\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ indx\ =\ (int)recv\_sizes\_first[0];}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ lamsz\ =\ (int)recv\_sizes\_first[1];}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ qsz\_first\ =\ (int)recv\_sizes\_first[2];}
+\DoxyCodeLine{00409\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ qsz\_second\ =\ (int)recv\_sizes\_first[3];}
+\DoxyCodeLine{00410\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ isLeaf\ =\ (int)recv\_sizes\_first[4];}
+\DoxyCodeLine{00411\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ Q0\_list\_size\ =\ (int)recv\_sizes\_first[5];}
+\DoxyCodeLine{00412\ }
+\DoxyCodeLine{00413\ }
+\DoxyCodeLine{00414\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[indx]\ =\ make\_pair(qsz\_first,\ qsz\_second);}
+\DoxyCodeLine{00415\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ LamSizes[indx]\ =\ lamsz;}
+\DoxyCodeLine{00416\ }
+\DoxyCodeLine{00417\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Myrank,\ recvd\ Qi:\ "{}\ <<\ myrank\ <<\ "{},"{}\ <<\ indx\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00418\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (isLeaf)}
+\DoxyCodeLine{00419\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[indx]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[lamsz];}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[indx]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[indx]-\/>Q0\_nonleaf\ =\ NULL;}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[indx]-\/>Q0\_leaf\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[qsz\_first\ *\ qsz\_first];}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Lam[indx],\ lamsz,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Q0[indx]-\/>Q0\_leaf,\ qsz\_first\ *\ qsz\_first,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(indx);}
+\DoxyCodeLine{00427\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00428\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00429\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00431\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Lam[indx]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[lamsz];}
+\DoxyCodeLine{00432\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Lam[indx],\ lamsz,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00433\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00434\ }
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ Q0\_list\_buff\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[2*Q0\_list\_size];}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Q0\_list\_buff,\ 2*Q0\_list\_size,\ MPI\_INT,\ recv\_from,\ 0,\ MPI\_COMM\_WORLD,\ \&status);}
+\DoxyCodeLine{00437\ }
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ \_indx\ =\ 0;\ \_indx\ <\ Q0\_list\_size;\ \_indx++)}
+\DoxyCodeLine{00441\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \ \ }
+\DoxyCodeLine{00442\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ step\ =\ Q0\_list\_size;}
+\DoxyCodeLine{00443\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ Q0\_n\_non\_leaf\ =\ Q0\_list\_buff[step+\_indx];}
+\DoxyCodeLine{00444\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ Q0\_indx\ =\ Q0\_list\_buff[\_indx];}
+\DoxyCodeLine{00445\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[Q0\_indx]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[Q0\_indx]-\/>n\_non\_leaf\ =\ Q0\_n\_non\_leaf;}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ Q0\_sizes\_buff\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[4+Q0\_n\_non\_leaf*(12+10+4)+2];\ \textcolor{comment}{//\ error\ here}}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Q0\_sizes\_buff,\ 4+Q0\_n\_non\_leaf*(12+10+4)+2,\ MPI\_INT,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00449\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ isleaf\ =\ Q0\_sizes\_buff[2];}
+\DoxyCodeLine{00450\ }
+\DoxyCodeLine{00451\ }
+\DoxyCodeLine{00452\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00453\ }
+\DoxyCodeLine{00454\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pair<int,int>\ buff\_sizes\ =\ deserializeQsizes(Q0[Q0\_indx],\ Q0\_sizes\_buff);}
+\DoxyCodeLine{00455\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ q0Sizes[Q0\_indx]\ =\ make\_pair(Q0\_sizes\_buff[0],\ Q0\_sizes\_buff[1]);}
+\DoxyCodeLine{00456\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (isleaf)}
+\DoxyCodeLine{00457\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00458\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0[Q0\_indx]-\/>Q0\_leaf\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[q0Sizes[Q0\_indx].first*q0Sizes[Q0\_indx].second];}
+\DoxyCodeLine{00459\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(Q0[Q0\_indx]-\/>Q0\_leaf,\ q0Sizes[Q0\_indx].first*q0Sizes[Q0\_indx].second,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00461\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00462\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00463\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ int\_buff\_sz\ =\ buff\_sizes.first;}
+\DoxyCodeLine{00464\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ double\_buff\_sz\ =\ buff\_sizes.second;}
+\DoxyCodeLine{00465\ }
+\DoxyCodeLine{00466\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}*\ T\_ORG\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[int\_buff\_sz];}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ double\_buff\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[double\_buff\_sz];}
+\DoxyCodeLine{00468\ }
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(T\_ORG,\ int\_buff\_sz,\ MPI\_INT,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00470\ }
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MPI\_Recv(double\_buff,\ double\_buff\_sz,\ MPI\_DOUBLE,\ recv\_from,\ 0,\ process\_grid,\ \&status);}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ (level==1\&\&myrank==0)}}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Reached\ Here\ 825\ "{}\ <<\ myrank\ <<\ "{}\ "{}\ <<\ Q0\_indx\ <<\ "{}\ "{}\ <<\ Q0\_sizes\_buff[2]\ <<\ "{}\ "{}\ <<\ Q0\_sizes\_buff[3]\ <<\ "{}\ "{}\ <<\ qsz\_second\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00474\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ deserialzeQNonLeaf(Q0[Q0\_indx],\ T\_ORG,\ double\_buff);}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00477\ }
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Q0\_list.insert(Q0\_indx);}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Q0\_sizes\_buff;}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}[]\ Q0\_list\_buff;}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00486\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00487\ }
+\DoxyCodeLine{00488\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ MPI\_Barrier(process\_grid);}}
+\DoxyCodeLine{00489\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Completed\ level\ "{}\ <<\ level\ <<\ "{}\ "{}\ <<\ myrank\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if(myrank==0)\{}}
+\DoxyCodeLine{00491\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \ \ \ \ cout\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00492\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ \}}}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ sleep(1);}}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ MPI\_Barrier(process\_grid);}
+\DoxyCodeLine{00495\ \ \ \ \ \}}
+\DoxyCodeLine{00496\ }
+\DoxyCodeLine{00500\ \ \ \ \ tend\ =\ MPI\_Wtime();}
+\DoxyCodeLine{00501\ \ \ \ \ \textcolor{keywordtype}{double}\ etime\ =\ tend\ -\/\ tstart;}
+\DoxyCodeLine{00502\ \ \ \ \ \textcolor{keywordtype}{double}\ max\_etime\ =\ 0.0;}
+\DoxyCodeLine{00503\ \ \ \ \ MPI\_Reduce(\&etime,\ \&max\_etime,\ 1,\ MPI\_DOUBLE,\ MPI\_MAX,\ 0,\ MPI\_COMM\_WORLD);}
+\DoxyCodeLine{00504\ \ \ \ \ \textcolor{keywordflow}{if}\ (myrank\ ==\ 0)}
+\DoxyCodeLine{00505\ \ \ \ \ \{}
+\DoxyCodeLine{00506\ \ \ \ \ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Distributed\ Superdc\ took\ "{}}\ <<\ max\_etime\ <<\ \textcolor{stringliteral}{"{}\ seconds"{}}}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00508\ \ \ \ \ \}}
+\DoxyCodeLine{00509\ \ \ \ \ MPI\_Barrier(process\_grid);}
+\DoxyCodeLine{00510\ \ \ \ \ \textcolor{comment}{//\ MPI\_Abort(MPI\_COMM\_WORLD,\ 0);}}
+\DoxyCodeLine{00511\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00512\ }
+\DoxyCodeLine{00513\ \ \ \ \ \textcolor{comment}{//\ gettimeofday(\&timeEnd,\ 0);}}
+\DoxyCodeLine{00514\ \ \ \ \ \textcolor{comment}{//\ long\ long\ elapsed\ =\ (timeEnd.tv\_sec\ -\/\ timeStart.tv\_sec)\ *\ 1000000LL\ +\ timeEnd.tv\_usec\ -\/\ timeStart.tv\_usec;}}
+\DoxyCodeLine{00515\ \ \ \ \ \textcolor{comment}{//\ printf("{}\(\backslash\)nDone.\ \%f\ usecs\(\backslash\)n"{},\ elapsed\ /\ (double)1000000);}}
+\DoxyCodeLine{00516\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00517\ \ \ \ \ \textcolor{keywordflow}{if}\ (myrank==0)\{}
+\DoxyCodeLine{00518\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00519\ \ \ \ \ std::ofstream\ txtOut;}
+\DoxyCodeLine{00520\ \ \ \ \ txtOut.open(\textcolor{stringliteral}{"{}output.txt"{}},\ std::ofstream::out);}
+\DoxyCodeLine{00521\ \ \ \ \ \textcolor{comment}{//\ txtOut\ <<\ setprecision(10)\ <<\ elapsed\ /\ (double)1000000\ <<\ "{}\ seconds"{}\ <<\ endl;}}
+\DoxyCodeLine{00522\ \ \ \ \ vector<double>\ tempeig;}
+\DoxyCodeLine{00523\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ LamSizes[N\ -\/\ 1];\ k++)}
+\DoxyCodeLine{00524\ \ \ \ \ \ \ \ \ tempeig.push\_back(Lam[N\ -\/\ 1][k]);}
+\DoxyCodeLine{00525\ }
+\DoxyCodeLine{00526\ \ \ \ \ std::sort(tempeig.begin(),\ tempeig.end());}
+\DoxyCodeLine{00527\ \ \ \ \ \textcolor{keywordtype}{int}\ count\ =\ 0;}
+\DoxyCodeLine{00528\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ LamSizes[N\ -\/\ 1];\ k++)}
+\DoxyCodeLine{00529\ \ \ \ \ \{}
+\DoxyCodeLine{00530\ \ \ \ \ \ \ \ \ count++;}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ txtOut\ <<\ setprecision(20)\ <<\ tempeig[k]\ <<\ endl;}
+\DoxyCodeLine{00532\ \ \ \ \ \}}
+\DoxyCodeLine{00533\ \ \ \ \ cout\ <<\ count;}
+\DoxyCodeLine{00534\ \ \ \ \ \doxymbox{\hyperlink{classSDC}{SDC}}\ *resSDC\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classSDC}{SDC}}();}
+\DoxyCodeLine{00535\ }
+\DoxyCodeLine{00536\ \ \ \ \ resSDC-\/>Q\ =\ Q0;}
+\DoxyCodeLine{00537\ \ \ \ \ resSDC-\/>L\ =\ Lam[N\ -\/\ 1];}
+\DoxyCodeLine{00538\ \ \ \ \ resSDC-\/>lSize\ =\ LamSizes[N\ -\/\ 1];}
+\DoxyCodeLine{00539\ \ \ \ \ resSDC-\/>qSizes\ =\ q0Sizes;}
+\DoxyCodeLine{00540\ \ \ \ \ \textcolor{keywordflow}{return}\ resSDC;}
+\DoxyCodeLine{00541\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00542\ \ \ \ \ \}\ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00543\ \ \ \ \ \{}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classSDC}{SDC}}();}
+\DoxyCodeLine{00545\ \ \ \ \ \}}
+\DoxyCodeLine{00546\ \ \ \ \ }
+\DoxyCodeLine{00547\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00548\ }
+\DoxyCodeLine{00549\ \}}
+\DoxyCodeLine{00550\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00551\ }
+
+\end{DoxyCode}

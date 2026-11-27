@@ -1,0 +1,23 @@
+\doxysection{rootfinder.\+h}
+\hypertarget{rootfinder_8h_source}{}\label{rootfinder_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ ROOTFINDER\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ ROOTFINDER\_H}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include<vector>}}
+\DoxyCodeLine{00004\ \textcolor{keyword}{class\ }Root\{}
+\DoxyCodeLine{00005\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00006\ \ \ \ \ \ \ \ \ std::vector<double>\ tau;}
+\DoxyCodeLine{00007\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ *org;}
+\DoxyCodeLine{00008\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ org\_size;}
+\DoxyCodeLine{00009\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ x;}
+\DoxyCodeLine{00010\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ percent;}
+\DoxyCodeLine{00011\ \ \ \ \ Root(\textcolor{keywordtype}{int}\ p\_OrgSize)\ \{}
+\DoxyCodeLine{00012\ \ \ \ \ \ \ \ \ org\_size=p\_OrgSize;}
+\DoxyCodeLine{00013\ \ \ \ \ \ \ \ \ x=NULL;}
+\DoxyCodeLine{00014\ \ \ \ \ \ \ \ \ org=NULL;}
+\DoxyCodeLine{00015\ \ \ \ \ \}}
+\DoxyCodeLine{00016\ \};}
+\DoxyCodeLine{00017\ \doxymbox{\hyperlink{classRoot}{Root}}\ *rootfinder(std::vector<double>\&\ d,\ std::vector<double>\&\ v,\ \textcolor{keywordtype}{double}\ N\ =\ 1024);}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

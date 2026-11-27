@@ -1,0 +1,73 @@
+\doxysection{fmm\+\_\+types.\+h}
+\hypertarget{fmm__types_8h_source}{}\label{fmm__types_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ \_\_FMM\_TYPES\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ \_\_FMM\_TYPES\_H}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#define\ MAX\_POINTS\_IN\_CELL\ 512\ }\textcolor{comment}{//max.\ number\ of\ points\ in\ leaf-\/node}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#define\ MAX\_LEVELS\ 64}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include<vector>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#ifdef\ DEBUG}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include<queue>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00010\ }
+\DoxyCodeLine{00011\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }Vertex\{}
+\DoxyCodeLine{00012\ \ \ \ \ Vertex*\ left,\ *right;}
+\DoxyCodeLine{00013\ \ \ \ \ Vertex*\ parent;}
+\DoxyCodeLine{00014\ \ \ \ \ std::vector<Vertex*>\ neighbors;}
+\DoxyCodeLine{00015\ \ \ \ \ std::vector<Vertex*>\ wellSeparatedNodes;}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#ifdef\ DEBUG}}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{int}\ label;}
+\DoxyCodeLine{00018\ \ \ \ \ std::vector<int>\ nbrs,\ il;}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{int}\ resuSize;}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{int}\ resSize;}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{short}\ \textcolor{keywordtype}{int}\ level;}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}\ isLeaf;}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{int}\ xLeft,\ xRight,\ yLeft,\ yRight;\ \textcolor{comment}{//indices\ of\ points\ within\ the\ box}}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ center,\ radius;\textcolor{comment}{//,\ eta;}}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{double}*\ res;\ \textcolor{comment}{//used\ to\ hold\ intermediate\ results\ v}}
+\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{double}*\ ul,\ *uu,\ *zl,\ *zu;\ \textcolor{comment}{//used\ to\ hold\ intermediate\ results\ u,\ and\ z.\ In\ case\ of\ triangular\ fmm\ zl\ and\ zu\ are\ produced.\ z\ is\ stored\ in\ zl\ and\ u\ in\ ul\ in\ case\ of\ normal\ fmm\ with\ shift.}}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{bool}\ computed,\ computedUpper;}
+\DoxyCodeLine{00029\ \ \ \ \ Vertex():parent(0),\ level(0),\ isLeaf(\textcolor{keyword}{false}),\ left(NULL),\ right(NULL)\{}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ xLeft=-\/1;xRight=-\/1;yLeft=-\/1;yRight=-\/1;res=NULL;computed=\textcolor{keyword}{false};computedUpper=\textcolor{keyword}{false};\ ul=NULL;uu=NULL;\ zl=NULL;\ zu=NULL;}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#ifdef\ DEBUG}}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ label=0;}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ resSize=0;}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00035\ \ \ \ \ \}}
+\DoxyCodeLine{00036\ \ \ \ \ \string~Vertex()\{}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(res)\{}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ res;}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ \ \ \ \ res=NULL;}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(ul)\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ ul;}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \ \ \ \ ul=NULL;}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(uu)\ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ uu;}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ \ \ \ \ uu=NULL;}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(zl)\ \{}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ zl;}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ zl=NULL;}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(zu)\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ zu;}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ \ \ \ \ zu=NULL;}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \}}
+\DoxyCodeLine{00059\ \}\doxymbox{\hyperlink{structVertex}{Vertex}};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{preprocessor}{\#ifdef\ DEBUG}}
+\DoxyCodeLine{00064\ \textcolor{keywordtype}{void}\ AssignLabels(\doxymbox{\hyperlink{structVertex}{Vertex}}*\ node);}
+\DoxyCodeLine{00065\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00068\ }
+
+\end{DoxyCode}

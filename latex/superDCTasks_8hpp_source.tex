@@ -1,0 +1,229 @@
+\doxysection{super\+DCTasks.\+hpp}
+\hypertarget{superDCTasks_8hpp_source}{}\label{superDCTasks_8hpp_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ \#include\ <superDC.h>}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#if\ 0}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#define\ PARALLEL\_TASK\ 1}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <bits/stdc++.h>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}BinTree.h"{}}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}superDC.h"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}divide2.h"{}}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_desc.h"{}}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_cauchy.h"{}}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}eigenmatrix.h"{}}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}secular.h"{}}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}Generators.h"{}}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}omp.h"{}}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <cstdio>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#ifdef\ USE\_CUBLAS}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <cuda\_runtime.h>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <sys/time.h>}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}}
+\DoxyCodeLine{00024\ \{}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <lapacke.h>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <lapack.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <cblas.h>}}
+\DoxyCodeLine{00028\ \}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{comment}{//\ \#include\ "{}/opt/intel/oneapi/mkl/2022.0.2/include/mkl\_lapacke.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00032\ std::pair<double\ *,\ nonleaf\ **>\ r\_RankOneUpdate(\textcolor{keywordtype}{double}\ *Lam,\ \textcolor{keywordtype}{int}\ lamSize,\ std::pair<int,\ int>\ zSize,\ \textcolor{keywordtype}{double}\ *Z,\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf,\ \textcolor{keywordtype}{int}\ r);}
+\DoxyCodeLine{00033\ std::pair<double\ *,\ double\ *>\ computeLeafEig(std::pair<int,\ int>\ dSize,\ \textcolor{keywordtype}{double}\ *D,\ \textcolor{keywordtype}{int}\ i);}
+\DoxyCodeLine{00034\ \textcolor{keywordtype}{void}\ Eig\_func(\textcolor{keywordtype}{int}\ i);}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{comment}{//\ Global\ declaration}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ "{}superDCGlobals.hpp"{}}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#ifdef\ PARALLEL\_TASK}}
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{void}\ recursiveSuperDCSolver(\textcolor{keywordtype}{int}\ node,\ \textcolor{keywordtype}{int}\ level,\ \textcolor{keywordtype}{int}\ cutoff,\ \textcolor{keywordtype}{int}\ num\_gpus)\{}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ USE\_CUBLAS}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordflow}{if}\ (num\_gpus\ >\ 0)\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ dev\ =\ (std::abs(node)\ -\/\ 1)\ \%\ num\_gpus;}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (dev\ <\ 0)\ dev\ =\ 0;}
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ cudaSetDevice(dev);}
+\DoxyCodeLine{00047\ \ \ \ \ \}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \ \ vector<int>\ children\ =\ bt-\/>GetChildren(node);}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordflow}{if}\ (children.empty())}
+\DoxyCodeLine{00053\ \ \ \ \ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node-\/1;}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ std::pair<double\ *,\ double\ *>\ E\ =\ computeLeafEig(make\_pair(resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second),\ resDvd-\/>D[i],\ i);}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ Lam[i]\ =\ E.first;}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ resDvd-\/>dSizes[i].first;}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ E.second;}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ NULL;}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second\};}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00066\ \ \ \ \ \}}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{int}\ left\ =\ children[0];}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{int}\ right\ =\ children[1];}
+\DoxyCodeLine{00070\ \ \ \ \ }
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordflow}{if}\ (level\ <\ cutoff)\{}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{comment}{//\ conquer\ left\ child}}
+\DoxyCodeLine{00073\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ omp\ task\ }}
+\DoxyCodeLine{00074\ \ \ \ \ recursiveSuperDCSolver(left,\ level\ +\ 1,\ cutoff,\ num\_gpus);}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{comment}{//\ conquer\ right\ child}}
+\DoxyCodeLine{00077\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ omp\ task\ }}
+\DoxyCodeLine{00078\ \ \ \ \ recursiveSuperDCSolver(right,\ level\ +\ 1,\ cutoff,\ num\_gpus);}
+\DoxyCodeLine{00079\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ omp\ taskwait}}
+\DoxyCodeLine{00080\ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ recursiveSuperDCSolver(left,\ level\ +\ 1,\ cutoff,\ num\_gpus);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ recursiveSuperDCSolver(right,\ level\ +\ 1,\ cutoff,\ num\_gpus);}
+\DoxyCodeLine{00083\ \ \ \ \ \}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{comment}{//\ merge\ results}}
+\DoxyCodeLine{00086\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ USE\_CUBLAS}}
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordflow}{if}\ (num\_gpus\ >\ 0)\ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ dev\ =\ (std::abs(node)\ -\/\ 1)\ \%\ num\_gpus;}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (dev\ <\ 0)\ dev\ =\ 0;}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ cudaSetDevice(dev);}
+\DoxyCodeLine{00091\ \ \ \ \ \}}
+\DoxyCodeLine{00092\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00093\ }
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{comment}{//\ \#pragma\ omp\ single}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{comment}{//\ \{}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{comment}{//\ int\ thrd\_id\ =\ omp\_get\_thread\_num();}}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}Thread,node:\ "{}\ <<\ thrd\_id\ <<\ "{},"{}\ <<\ node\ <<\ "{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ node-\/1;}
+\DoxyCodeLine{00099\ \ \ \ \ left\ =\ children[0];}
+\DoxyCodeLine{00100\ \ \ \ \ right\ =\ children[1];}
+\DoxyCodeLine{00101\ \ \ \ \ resDvd-\/>Z[i]\ =\ superdcmv\_desc(Q0,\ q0Sizes,\ (resDvd-\/>Z[i]),\ resDvd-\/>zSizes[i],\ bt,\ i,\ 1,\ l,\ fmmTrigger);}
+\DoxyCodeLine{00102\ \ \ \ \ Lam[i]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[(LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1])];}
+\DoxyCodeLine{00103\ \ \ \ \ std::copy(Lam[left\ -\/\ 1],\ Lam[left\ -\/\ 1]\ +\ LamSizes[left\ -\/\ 1],\ Lam[i]);}
+\DoxyCodeLine{00104\ \ \ \ \ std::copy(Lam[right\ -\/\ 1],\ Lam[right\ -\/\ 1]\ +\ LamSizes[right\ -\/\ 1],\ Lam[i]\ +\ LamSizes[left\ -\/\ 1]);}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ LamSizes[i]\ =\ (LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1]);}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[left\ -\/\ 1];}
+\DoxyCodeLine{00108\ \ \ \ \ \textcolor{keyword}{delete}[]\ Lam[right\ -\/\ 1];}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \ \ \ \ LamSizes[left\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00111\ \ \ \ \ LamSizes[right\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{int}\ r\ =\ resDvd-\/>zSizes[i].second;}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ "{}R\ is\ "{}<<r<<"{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00117\ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ NULL;}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \ \ \ \ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ *[r];}
+\DoxyCodeLine{00120\ \ \ \ \ std::pair<double\ *,\ nonleaf\ **>\ result\ =\ r\_RankOneUpdate(Lam[i],\ LamSizes[i],\ resDvd-\/>zSizes[i],\ resDvd-\/>Z[i],\ n\_leaf,\ r);}
+\DoxyCodeLine{00121\ \ \ \ \ Lam[i]\ =\ result.first;}
+\DoxyCodeLine{00122\ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ result.second;}
+\DoxyCodeLine{00123\ \ \ \ \ Q0[i]-\/>n\_non\_leaf\ =\ r;}
+\DoxyCodeLine{00124\ \ \ \ \ q0Sizes[i]\ =\ \{1,\ r\};}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{comment}{//\ \}}}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00128\ \}}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \doxymbox{\hyperlink{classSDC}{SDC}}\ *taskSuperDC(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *btree,\ \textcolor{keywordtype}{int}\ *m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ \textcolor{keywordtype}{int}\ cutoff)}
+\DoxyCodeLine{00131\ \{}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keyword}{struct\ }timeval\ timeStart,\ timeEnd;}
+\DoxyCodeLine{00134\ \ \ \ \ gettimeofday(\&timeStart,\ 0);}
+\DoxyCodeLine{00135\ }
+\DoxyCodeLine{00136\ \ \ \ \ bt\ =\ btree;}
+\DoxyCodeLine{00137\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Reached\ superDC\(\backslash\)n"{}};}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{comment}{//\ Dividing\ Stage}}
+\DoxyCodeLine{00139\ \ \ \ \ resDvd\ =\ divide2(A,\ bt,\ m,\ mSize);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \ \ \ \ cout\ <<\ \textcolor{stringliteral}{"{}Success\ Divide\(\backslash\)n"{}};}
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{comment}{//\ Conquering\ stage}}
+\DoxyCodeLine{00143\ \ \ \ \ N\ =\ bt-\/>GetNumNodes();}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ Q0\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}\ *[N];}
+\DoxyCodeLine{00146\ \ \ \ \ q0Sizes\ =\ \textcolor{keyword}{new}\ std::pair<int,\ int>[N];}
+\DoxyCodeLine{00147\ \ \ \ \ Lam\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}\ *[N];}
+\DoxyCodeLine{00148\ \ \ \ \ LamSizes\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[N];}
+\DoxyCodeLine{00149\ \ \ \ \ l\ =\ \textcolor{keyword}{new}\ std::pair<int,\ int>[N];}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ l[k]\ =\ std::make\_pair(0,\ 0);}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ l[0]\ =\ \{0,\ m[0]\ -\/\ 1\};}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keywordtype}{int}\ it\ =\ 0;}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordtype}{int}\ lt\ =\ 0;}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00159\ \ \ \ \ \{}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ std::vector<int>\ ch\ =\ bt-\/>GetChildren(k\ +\ 1);}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ch.size()\ ==\ 0)}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ l[k]\ =\ \{lt,\ lt\ +\ m[it]\ -\/\ 1\};}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ lt\ =\ l[k].second\ +\ 1;}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ it\ =\ it\ +\ 1;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ l[k]\ =\ \{l[ch[0]\ -\/\ 1].first,\ l[ch[1]\ -\/\ 1].second\};}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00171\ \ \ \ \ \}}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ N;\ k++)}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ q0Sizes[k]\ =\ std::make\_pair(0,\ 0);}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{comment}{//\ vector<int>\ counter(N+1,\ 0);}}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{comment}{//\ std::vector<int>\ WorkQueue(bt-\/>leaves.begin(),\ bt-\/>leaves.end());}}
+\DoxyCodeLine{00178\ }
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{comment}{//\ \ struct\ timeval\ timeStart,\ timeEnd;}}
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{comment}{//\ gettimeofday(\&timeStart,\ 0);}}
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{comment}{//\ cout<<"{}Number\ of\ processors:"{}<<omp\_get\_num\_procs()<<endl;}}
+\DoxyCodeLine{00182\ \ \ \ \ }
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keywordtype}{int}\ num\_gpus\ =\ 0;}
+\DoxyCodeLine{00184\ \textcolor{preprocessor}{\ \ \ \ \#ifdef\ USE\_CUBLAS}}
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keywordflow}{if}\ (cudaGetDeviceCount(\&num\_gpus)\ !=\ cudaSuccess)\ num\_gpus\ =\ 0;}
+\DoxyCodeLine{00186\ \ \ \ \ printf(\textcolor{stringliteral}{"{}TaskSuperDC:\ Detected\ \%d\ GPUs\(\backslash\)n"{}},\ num\_gpus);}
+\DoxyCodeLine{00187\ \textcolor{preprocessor}{\ \ \ \ \#endif}}
+\DoxyCodeLine{00188\ }
+\DoxyCodeLine{00189\ \ \ \ \ omp\_set\_num\_threads(nProc);}
+\DoxyCodeLine{00190\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ omp\ parallel\ default(none)\ firstprivate(nProc)\ shared(bt,\ cutoff,\ num\_gpus)}}
+\DoxyCodeLine{00191\ \ \ \ \ \{}
+\DoxyCodeLine{00192\ \textcolor{preprocessor}{\ \ \ \ \#pragma\ omp\ single}}
+\DoxyCodeLine{00193\ \ \ \ \ recursiveSuperDCSolver(bt-\/>nodeAtLvl[0][0],\ 0,\ cutoff,\ num\_gpus);}
+\DoxyCodeLine{00194\ \ \ \ \ \}}
+\DoxyCodeLine{00195\ \ \ \ \ }
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00197\ \ \ \ \ gettimeofday(\&timeEnd,\ 0);}
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ elapsed\ =\ (timeEnd.tv\_sec\ -\/\ timeStart.tv\_sec)\ *\ 1000000LL\ +\ timeEnd.tv\_usec\ -\/\ timeStart.tv\_usec;}
+\DoxyCodeLine{00199\ \ \ \ \ printf(\textcolor{stringliteral}{"{}\(\backslash\)nDone.\ \%f\ usecs\(\backslash\)n"{}},\ elapsed\ /\ (\textcolor{keywordtype}{double})1000000);}
+\DoxyCodeLine{00200\ }
+\DoxyCodeLine{00201\ \ \ \ \ std::ofstream\ txtOut;}
+\DoxyCodeLine{00202\ \ \ \ \ txtOut.open(\textcolor{stringliteral}{"{}output.txt"{}},\ std::ofstream::out);}
+\DoxyCodeLine{00203\ \ \ \ \ txtOut\ <<\ setprecision(10)\ <<\ elapsed\ /\ (double)1000000\ <<\ \textcolor{stringliteral}{"{}\ seconds"{}}\ <<\ endl;}
+\DoxyCodeLine{00204\ \ \ \ \ vector<double>\ tempeig;}
+\DoxyCodeLine{00205\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ LamSizes[N\ -\/\ 1];\ k++)}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ tempeig.push\_back(Lam[N\ -\/\ 1][k]);}
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00208\ \ \ \ \ std::sort(tempeig.begin(),\ tempeig.end());}
+\DoxyCodeLine{00209\ \ \ \ \ \textcolor{keywordtype}{int}\ count\ =\ 0;}
+\DoxyCodeLine{00210\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ LamSizes[N\ -\/\ 1];\ k++)}
+\DoxyCodeLine{00211\ \ \ \ \ \{}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ count++;}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ txtOut\ <<\ setprecision(20)\ <<\ tempeig[k]\ <<\ endl;}
+\DoxyCodeLine{00214\ \ \ \ \ \}}
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{comment}{//\ cout\ <<\ count;}}
+\DoxyCodeLine{00216\ \ \ \ \ \doxymbox{\hyperlink{classSDC}{SDC}}\ *resSDC\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classSDC}{SDC}}();}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \ \ \ \ resSDC-\/>Q\ =\ Q0;}
+\DoxyCodeLine{00219\ \ \ \ \ resSDC-\/>L\ =\ Lam[N\ -\/\ 1];}
+\DoxyCodeLine{00220\ \ \ \ \ resSDC-\/>lSize\ =\ LamSizes[N\ -\/\ 1];}
+\DoxyCodeLine{00221\ \ \ \ \ resSDC-\/>qSizes\ =\ q0Sizes;}
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keywordflow}{return}\ resSDC;}
+\DoxyCodeLine{00223\ \}}
+\DoxyCodeLine{00224\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

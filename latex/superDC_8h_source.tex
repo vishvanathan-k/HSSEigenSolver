@@ -1,0 +1,56 @@
+\doxysection{super\+DC.\+h}
+\hypertarget{superDC_8h_source}{}\label{superDC_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ SUPERDC\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ SUPERDC\_H}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include"{}BinTree.h"{}}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}test\_mat2hsssym.h"{}}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}band2hss.h"{}}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}eigenmatrix.h"{}}}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{comment}{//\ \#define\ DIST\ 1\ //\ For\ development}}
+\DoxyCodeLine{00009\ \textcolor{comment}{//\ \#define\ HYBRD\ 1\ //\ For\ Development\ only}}
+\DoxyCodeLine{00010\ \textcolor{comment}{//\ \#define\ PARALLEL\_TASKS\ 1}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classSDC}{SDC}}}
+\DoxyCodeLine{00013\ \{}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{double}\ *L;}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{int}\ lSize;}
+\DoxyCodeLine{00018\ \ \ \ \ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}\ **\ Q;}
+\DoxyCodeLine{00019\ \ \ \ \ std::pair<int,int>\ *qSizes;}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \ \ \ \ \doxymbox{\hyperlink{classSDC}{\string~SDC}}()\{}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ L;}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ Q;}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ qSizes;}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ cout<<\textcolor{stringliteral}{"{}\(\backslash\)ndeleted\ SDC\(\backslash\)n"{}};\ }
+\DoxyCodeLine{00026\ \ \ \ \ \}}
+\DoxyCodeLine{00027\ \};}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{extern}\ \textcolor{keywordtype}{int}\ fmmTrigger;}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \doxymbox{\hyperlink{classSDC}{SDC}}*\ superDC(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}*\ bt,\ \textcolor{keywordtype}{int}\ *\ m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc);}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <mpi.h>}}
+\DoxyCodeLine{00035\ \doxymbox{\hyperlink{classSDC}{SDC}}\ *dsuperDc(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *btree,\ \textcolor{keywordtype}{int}\ *m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ MPI\_Comm\ process\_grid);}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#ifdef\ HYBRD}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ <mpi.h>}}
+\DoxyCodeLine{00040\ \doxymbox{\hyperlink{classSDC}{SDC}}*\ HybridSuperDC(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}*\ bt,\ \textcolor{keywordtype}{int}\ *\ m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ MPI\_Comm\ process\_grid);}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#ifdef\ PARALLEL\_TASK}}
+\DoxyCodeLine{00044\ \doxymbox{\hyperlink{classSDC}{SDC}}\ *taskSuperDC(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *btree,\ \textcolor{keywordtype}{int}\ *m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ \textcolor{keywordtype}{int}\ cutoff);}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#ifdef\ OPEN\_CILK}}
+\DoxyCodeLine{00048\ \doxymbox{\hyperlink{classSDC}{SDC}}\ *cilkSuperDC(\doxymbox{\hyperlink{classGEN}{GEN}}\ *A,\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *btree,\ \textcolor{keywordtype}{int}\ *m,\ \textcolor{keywordtype}{int}\ mSize,\ \textcolor{keywordtype}{int}\ nProc,\ \textcolor{keywordtype}{int}\ cutoff);}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

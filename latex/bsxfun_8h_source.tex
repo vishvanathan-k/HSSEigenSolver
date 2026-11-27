@@ -1,0 +1,21 @@
+\doxysection{bsxfun.\+h}
+\hypertarget{bsxfun_8h_source}{}\label{bsxfun_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ BSXFUN\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ BSXFUN\_H}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ <assert.h>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <cstring>}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00008\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00009\ \textcolor{keywordtype}{void}\ bsxfun(\textcolor{keywordtype}{char}\ method,\ \textcolor{keywordtype}{double}\ **X,\ std::pair<int,int>xSize,\ \textcolor{keywordtype}{double}\ *Y,\ std::pair<int,int>ySize);}
+\DoxyCodeLine{00010\ \textcolor{keywordtype}{void}\ arrange\_elements(\textcolor{keywordtype}{double}\ *Arr,std::pair<int,int>arrSize,\textcolor{keywordtype}{double}\ *Indices,\ std::pair<int,int>indSize);}
+\DoxyCodeLine{00011\ \textcolor{comment}{//used\ for\ arrange\ \ arrays}}
+\DoxyCodeLine{00012\ \textcolor{keywordtype}{void}\ arrange\_elements2(\textcolor{keywordtype}{double}\ *X,\ std::pair<int,int>XSize,\textcolor{keywordtype}{int}\ *Tt,\ std::pair<int,int>tSize,\ \textcolor{keywordtype}{bool}\ forward=\textcolor{keyword}{true});}
+\DoxyCodeLine{00013\ \textcolor{keywordtype}{void}\ arrange\_elements3(\textcolor{keywordtype}{double}\ *Arr,\textcolor{keywordtype}{int}\ arrSize,\textcolor{keywordtype}{int}\ *Indices,\ \textcolor{keywordtype}{bool}\ reverse=\textcolor{keyword}{true});\textcolor{comment}{//TODO:\ inefficient\ version.}}
+\DoxyCodeLine{00014\ \textcolor{keywordtype}{double}\ vec\_norm(std::vector<double>\ \&v);}
+\DoxyCodeLine{00015\ vector<double>\ diff\_vec(std::vector<double>\ V);}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

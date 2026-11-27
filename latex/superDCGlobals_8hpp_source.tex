@@ -1,0 +1,197 @@
+\doxysection{super\+DCGlobals.\+hpp}
+\hypertarget{superDCGlobals_8hpp_source}{}\label{superDCGlobals_8hpp_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#include<bits/stdc++.h>}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include<string.h>}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}BinTree.h"{}}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}superDC.h"{}}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}divide2.h"{}}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_desc.h"{}}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_cauchy.h"{}}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}eigenmatrix.h"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}secular.h"{}}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ "{}Generators.h"{}}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <sys/time.h>}}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#if\ defined(PARALLEL)\ ||\ defined(PARALLEL\_TASK)}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}omp.h"{}}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//\ extern\ "{}C"{}\{}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <mpi.h>}}
+\DoxyCodeLine{00021\ \textcolor{comment}{//\ \}}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{keyword}{extern}\ \textcolor{stringliteral}{"{}C"{}}}
+\DoxyCodeLine{00025\ \{}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\ \ \ \ \#include<lapacke.h>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\ \ \ \ \#include<lapack.h>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\ \ \ \ \#include<cblas.h>}}
+\DoxyCodeLine{00029\ \}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}gpu\_lapack.hpp"{}}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#ifdef\ USE\_STRUMPACK\_SYEV}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}strumpack\_adapter.hpp"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{int}\ N;}
+\DoxyCodeLine{00038\ \doxymbox{\hyperlink{classDVD}{DVD}}\ *resDvd;}
+\DoxyCodeLine{00039\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}\ **Q0;}
+\DoxyCodeLine{00040\ std::pair<int,\ int>*\ q0Sizes;}
+\DoxyCodeLine{00041\ \textcolor{keywordtype}{double}\ **Lam;\ }
+\DoxyCodeLine{00042\ \textcolor{keywordtype}{int}\ *LamSizes;}
+\DoxyCodeLine{00043\ \doxymbox{\hyperlink{classBinTree}{BinTree}}\ *bt;}
+\DoxyCodeLine{00044\ std::pair<int,int>*\ l;}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{keywordtype}{void}\ Eig\_func(\textcolor{keywordtype}{int}\ i)\{}
+\DoxyCodeLine{00047\ \ \ \ \ vector<int>\ ch\ =\ bt-\/>GetChildren(i\ +\ 1);}
+\DoxyCodeLine{00048\ \ \ \ \ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordflow}{if}(ch.empty())}
+\DoxyCodeLine{00050\ \ \ \ \ \{}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ std::pair<double*,\ double\ *>\ E\ =\ computeLeafEig(make\_pair(resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second),\ resDvd-\/>D[i],\ i);}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ Lam[i]\ =\ E.first;\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ LamSizes[i]\ =\ resDvd-\/>dSizes[i].first;}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ Q0[i]\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_leaf\ =\ E.second;\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ NULL;}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ q0Sizes[i]\ =\ \{resDvd-\/>dSizes[i].first,\ resDvd-\/>dSizes[i].second\};}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \textcolor{comment}{//\ light\_switch[i]\ =\ true;}}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00061\ \ \ \ \ \}}
+\DoxyCodeLine{00062\ \ \ \ \ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{int}\ left\ =\ ch[0];}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{int}\ right\ =\ ch[1];}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ Eig\_func(left-\/1);}
+\DoxyCodeLine{00067\ \ \ \ \ Eig\_func(right-\/1);\ \ \ }
+\DoxyCodeLine{00068\ \ \ \ \ }
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{comment}{//compute}}
+\DoxyCodeLine{00070\ \ \ \ \ superdcmv\_desc(Q0,q0Sizes,(resDvd-\/>Z[i]),resDvd-\/>zSizes[i],bt,i,1,l,fmmTrigger);\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00071\ \ \ \ \ Lam[i]\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[(LamSizes[left-\/1])\ +\ (LamSizes[right-\/1])];}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \ \ \ \ std::copy(Lam[left-\/1],\ Lam[left-\/1]\ +\ LamSizes[left-\/1],\ Lam[i]);}
+\DoxyCodeLine{00074\ \ \ \ \ std::copy(Lam[right-\/1],\ Lam[right-\/1]\ +\ LamSizes[right-\/1],\ Lam[i]\ +\ LamSizes[left\ -\/\ 1]);}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00076\ \ \ \ \ LamSizes[i]\ =\ (LamSizes[left\ -\/\ 1])\ +\ (LamSizes[right\ -\/\ 1]);}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{comment}{//std::sort(Lam[i],\ Lam[i]+LamSizes[i]);}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keyword}{delete}\ []\ Lam[left\ -\/\ 1];}
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keyword}{delete}\ []\ Lam[right\ -\/\ 1];}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \ \ \ \ LamSizes[left\ -\/\ 1]\ \ =\ 0;}
+\DoxyCodeLine{00083\ \ \ \ \ LamSizes[right\ -\/\ 1]\ =\ 0;}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{int}\ r\ \ \ \ \ \ \ \ \ \ \ \ \ =\ resDvd-\/>zSizes[i].second;}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ Q0[i]\ \ \ \ \ \ \ \ \ \ \ \ \ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}();}
+\DoxyCodeLine{00088\ \ \ \ \ Q0[i]-\/>Q0\_leaf\ \ \ \ =\ NULL;}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \ \ \ \ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf\ \ \ \ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}*[r];}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00092\ \ \ \ \ std::pair<double\ *,\ nonleaf**>\ result\ =\ r\_RankOneUpdate(Lam[i],\ LamSizes[i],\ resDvd-\/>zSizes[i],\ resDvd-\/>Z[i],\ n\_leaf,\ r);}
+\DoxyCodeLine{00093\ \ \ \ \ Lam[i]\ =\ result.first;}
+\DoxyCodeLine{00094\ \ \ \ \ Q0[i]-\/>Q0\_nonleaf\ =\ result.second;}
+\DoxyCodeLine{00095\ \ \ \ \ Q0[i]-\/>n\_non\_leaf\ =\ r;}
+\DoxyCodeLine{00096\ \ \ \ \ q0Sizes[i]\ =\ \{1,\ r\};}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00098\ \}}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ std::pair<double\ *,\ nonleaf**>\ r\_RankOneUpdate(\textcolor{keywordtype}{double}*\ Lam,\ \textcolor{keywordtype}{int}\ lamSize,\ std::pair<int,\ int>zSize,\ \textcolor{keywordtype}{double}*\ Z,\ \doxymbox{\hyperlink{classnonleaf}{nonleaf}}\ **n\_leaf,\ \textcolor{keywordtype}{int}\ r)\{}
+\DoxyCodeLine{00106\ \ \ \ \ }
+\DoxyCodeLine{00107\ \ \ \ \ std::pair<double\ *,\ nonleaf**>\ result;}
+\DoxyCodeLine{00108\ \ \ \ \ }
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{double}\ *temp\_d\ \ \ =\ Lam;}
+\DoxyCodeLine{00110\ \ \ \ \ \textcolor{keywordtype}{int}\ temp\_d\_size\ =\ lamSize;}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ r;\ j++)}
+\DoxyCodeLine{00112\ \ \ \ \ \{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *tempZ\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[zSize.first];}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row\ =\ 0;\ row\ <\ zSize.first;\ row++)\{}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \ \ \ \ tempZ[row]\ =\ Z[j\ +\ row\ *\ r];}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classSECU}{SECU}}\ *res\_sec;}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ res\_sec\ =\ secular(temp\_d,\ temp\_d\_size,\ tempZ,\ zSize.first,\ \ fmmTrigger);}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ n\_leaf[j]\ =\ res\_sec-\/>Q;}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ temp\_d;}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ temp\_d\ =\ res\_sec-\/>Lam;}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}(j\ <\ (r-\/1))}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ *tempZi\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[zSize.first\ *\ (r\ -\/\ (j\ +\ 1))];}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row\ =\ 0;\ row\ <\ zSize.first;\ row++)}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ memcpy(tempZi\ +\ row*(r-\/(j+1)),\ Z\ +\ (j\ +\ 1)\ +\ row\ *\ (zSize.second),\ \textcolor{keyword}{sizeof}(\textcolor{keywordtype}{double})\ *\ (r\ -\/\ (j\ +\ 1))\ );}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ \ tempZi\ =\ superdcmv\_cauchy((n\_leaf[j]),\ \{1,\ 7\},\ tempZi,\ \{zSize.first,\ (r-\/\ (\ j\ +\ 1))\ \},\ 1,\ fmmTrigger);}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}(\textcolor{keywordtype}{int}\ row\ =\ 0;\ row\ <\ zSize.first;\ row++)}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ memcpy(Z\ +\ j\ +\ 1\ +\ row\ *\ (zSize.second),\ tempZi\ +\ row*(r\ -\/\ (j\ +\ 1)),\ \textcolor{keyword}{sizeof}(\textcolor{keywordtype}{double})\ *\ (r\ -\/\ (j\ +\ 1)));}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ []\ tempZi;}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keyword}{delete}\ []\ tempZ;}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//will\ add\ rho\ later}}
+\DoxyCodeLine{00145\ \ \ \ \ \}}
+\DoxyCodeLine{00146\ \ \ \ \ }
+\DoxyCodeLine{00147\ \ \ \ \ result.first\ =\ temp\_d;}
+\DoxyCodeLine{00148\ \ \ \ \ result.second\ =\ n\_leaf;}
+\DoxyCodeLine{00149\ \ \ \ \ \textcolor{keywordflow}{return}\ result;\ \ \ \ \ \ \ }
+\DoxyCodeLine{00150\ \}}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ std::pair<double*,\ double*>\ computeLeafEig(std::pair<int,\ int>\ dSize,\ \textcolor{keywordtype}{double}\ *D,\ \textcolor{keywordtype}{int}\ i)\{}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00156\ \ \ \ \ std::pair<double*,\ double*>\ result;}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{double}\ *E\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[dSize.first];}
+\DoxyCodeLine{00158\ \ \ \ \ \textcolor{keywordtype}{double}\ *EV\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{double}[dSize.first*dSize.second];}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{int}\ *Isuppz\ =\ \textcolor{keyword}{new}\ \textcolor{keywordtype}{int}[2*dSize.second];}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{double}\ abstol\ =\ 1.234e-\/27;}
+\DoxyCodeLine{00162\ \ \ \ \ }
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{comment}{//\ Prefer\ STRUMPACK\ syev\ when\ enabled;\ fall\ back\ to\ LAPACKE\_dsyevr\ otherwise}}
+\DoxyCodeLine{00164\ \ \ \ \ \textcolor{keywordtype}{int}\ info\ =\ 0;}
+\DoxyCodeLine{00165\ \textcolor{preprocessor}{\#ifdef\ USE\_STRUMPACK\_SYEV}}
+\DoxyCodeLine{00166\ \ \ \ \ \{}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ std::vector<double>\ w;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ info\ =\ sp\_syev\_rowmajor(\textcolor{charliteral}{'V'},\ \textcolor{charliteral}{'U'},\ dSize.first,\ D,\ dSize.second,\ w,\ EV,\ dSize.second);}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (info\ ==\ 0\ \&\&\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(w.size())\ ==\ dSize.first)\ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ dSize.first;\ ++k)\ E[k]\ =\ w[k];}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ STRUMPACK\ failed\ for\ any\ reason,\ fall\ through\ to\ LAPACKE\ below}}
+\DoxyCodeLine{00173\ \ \ \ \ \}}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordflow}{if}\ (info\ !=\ 0)}
+\DoxyCodeLine{00175\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00176\ \ \ \ \ \{}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \textcolor{comment}{//cout\ <<\ "{}Computing\ eigenvalues\ and\ eigenvectors\ for\ node:\ "{}<<(i+1)<<"{}\(\backslash\)n"{};}}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ info\ =\ LAPACKE\_dsyevr(LAPACK\_ROW\_MAJOR,\ \textcolor{charliteral}{'V'},\ \textcolor{charliteral}{'A'},\ \textcolor{charliteral}{'U'},\ dSize.first,\ D,\ dSize.second,\ 0.,\ 0.,\ 0,\ 0,abstol,\ \&dSize.first,\ E,\ EV,\ dSize.second,\ Isuppz);}
+\DoxyCodeLine{00179\ \ \ \ \ \}}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{keywordflow}{if}(info\ >\ 0)\{}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ cout<<\textcolor{stringliteral}{"{}Eigensolver\ doesn't\ work"{}};}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ exit(1);}
+\DoxyCodeLine{00184\ \ \ \ \ \}}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00186\ \ \ \ \ result.first\ =\ E;}
+\DoxyCodeLine{00187\ \ \ \ \ result.second\ =\ EV;}
+\DoxyCodeLine{00188\ \ \ \ \ E\ =\ NULL;\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keyword}{delete}\ []\ Isuppz;}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00192\ \}}
+
+\end{DoxyCode}

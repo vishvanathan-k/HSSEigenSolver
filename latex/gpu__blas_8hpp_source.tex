@@ -1,0 +1,40 @@
+\doxysection{gpu\+\_\+blas.\+hpp}
+\hypertarget{gpu__blas_8hpp_source}{}\label{gpu__blas_8hpp_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ adapter\ to\ route\ cblas\_dgemm\ to\ cuBLAS\ when\ enabled.}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <cblas.h>}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#if\ defined(USE\_CUBLAS)\ ||\ defined(USE\_HIPBLAS)}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#ifdef\ USE\_CUBLAS}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <cuda\_runtime.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <cublas\_v2.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <hip/hip\_runtime.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <hipblas.h>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <cstdio>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }lin\ \{}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{//\ cblas\_dgemm\ with\ CBLAS\ row-\/major\ semantics.}}
+\DoxyCodeLine{00019\ \textcolor{keywordtype}{void}\ cblas\_dgemm\_gpu(CBLAS\_ORDER\ order,}
+\DoxyCodeLine{00020\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ CBLAS\_TRANSPOSE\ transA,}
+\DoxyCodeLine{00021\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ CBLAS\_TRANSPOSE\ transB,}
+\DoxyCodeLine{00022\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ M,\ \textcolor{keywordtype}{int}\ N,\ \textcolor{keywordtype}{int}\ K,}
+\DoxyCodeLine{00023\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ alpha,}
+\DoxyCodeLine{00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}*\ A,\ \textcolor{keywordtype}{int}\ lda,}
+\DoxyCodeLine{00025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}*\ B,\ \textcolor{keywordtype}{int}\ ldb,}
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ beta,}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}*\ C,\ \textcolor{keywordtype}{int}\ ldc);}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \}\ \textcolor{comment}{//\ namespace\ lin}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{//\ route\ existing\ calls\ to\ our\ GPU\ wrapper}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#define\ cblas\_dgemm\ lin::cblas\_dgemm\_gpu}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ USE\_CUBLAS\ ||\ USE\_HIPBLAS}}
+\DoxyCodeLine{00035\ }
+
+\end{DoxyCode}

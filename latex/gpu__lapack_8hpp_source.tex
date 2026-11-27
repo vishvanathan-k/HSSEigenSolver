@@ -1,0 +1,66 @@
+\doxysection{gpu\+\_\+lapack.\+hpp}
+\hypertarget{gpu__lapack_8hpp_source}{}\label{gpu__lapack_8hpp_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00002\ }
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <lapacke.h>}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#if\ defined(USE\_CUSOLVER)\ ||\ defined(USE\_HIPSOLVER)}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifdef\ USE\_CUSOLVER}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <cuda\_runtime.h>}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <cusolverDn.h>}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <cublas\_v2.h>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#else}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <hip/hip\_runtime.h>}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ <hipsolver.h>}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <hipblas.h>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{keyword}{namespace\ }lin\ \{}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{//\ dsyevr\ wrapper:\ supports\ matrix\_layout\ =\ ROW\_MAJOR,\ range='A'}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//\ Ignores\ abstol,\ Isuppz\ content\ (filled\ with\ zeros);\ sets\ *m\ =\ n}}
+\DoxyCodeLine{00020\ lapack\_int\ LAPACKE\_dsyevr\_gpu(}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{int}\ matrix\_layout,}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{char}\ jobz,}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{char}\ range,}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{char}\ uplo,}
+\DoxyCodeLine{00025\ \ \ \ \ lapack\_int\ n,}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{double}*\ a,}
+\DoxyCodeLine{00027\ \ \ \ \ lapack\_int\ lda,}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{double}\ vl,}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{double}\ vu,}
+\DoxyCodeLine{00030\ \ \ \ \ lapack\_int\ il,}
+\DoxyCodeLine{00031\ \ \ \ \ lapack\_int\ iu,}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{double}\ abstol,}
+\DoxyCodeLine{00033\ \ \ \ \ lapack\_int*\ m,}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{double}*\ w,}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{double}*\ z,}
+\DoxyCodeLine{00036\ \ \ \ \ lapack\_int\ ldz,}
+\DoxyCodeLine{00037\ \ \ \ \ lapack\_int*\ isuppz);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{comment}{//\ dgesvd\ wrapper:\ supports\ matrix\_layout\ =\ ROW\_MAJOR,\ rwork/superb\ ignored}}
+\DoxyCodeLine{00040\ lapack\_int\ LAPACKE\_dgesvd\_gpu(}
+\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{int}\ matrix\_layout,}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{char}\ jobu,}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{char}\ jobvt,}
+\DoxyCodeLine{00044\ \ \ \ \ lapack\_int\ m,}
+\DoxyCodeLine{00045\ \ \ \ \ lapack\_int\ n,}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordtype}{double}*\ a,}
+\DoxyCodeLine{00047\ \ \ \ \ lapack\_int\ lda,}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{double}*\ s,}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{double}*\ u,}
+\DoxyCodeLine{00050\ \ \ \ \ lapack\_int\ ldu,}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{double}*\ vt,}
+\DoxyCodeLine{00052\ \ \ \ \ lapack\_int\ ldvt,}
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{double}*\ superb);}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \}\ \textcolor{comment}{//\ namespace\ lin}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \textcolor{comment}{//\ Macro-\/redirects\ to\ gpu\ wrappers\ when\ building\ with\ CUDA}}
+\DoxyCodeLine{00058\ \textcolor{preprocessor}{\#define\ LAPACKE\_dsyevr\ lin::LAPACKE\_dsyevr\_gpu}}
+\DoxyCodeLine{00059\ \textcolor{preprocessor}{\#define\ LAPACKE\_dgesvd\ lin::LAPACKE\_dgesvd\_gpu}}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ USE\_CUSOLVER\ ||\ USE\_HIPSOLVER}}
+
+\end{DoxyCode}

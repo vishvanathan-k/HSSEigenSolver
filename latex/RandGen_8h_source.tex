@@ -1,0 +1,34 @@
+\doxysection{Rand\+Gen.\+h}
+\hypertarget{RandGen_8h_source}{}\label{RandGen_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ RANDGEN\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ RANDGEN\_H}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include<tr1/random>}}
+\DoxyCodeLine{00004\ }
+\DoxyCodeLine{00005\ \textcolor{comment}{//\#define\ RANDOM\_GEN\ }}
+\DoxyCodeLine{00006\ \textcolor{keyword}{using\ namespace\ }std;}
+\DoxyCodeLine{00007\ }
+\DoxyCodeLine{00008\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ Distributions\{UNIFORM\_REAL,\ UNIFORM\_INT\}Distributions;}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{keyword}{typedef}\ tr1::mt19937\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ generator\_t;}
+\DoxyCodeLine{00011\ \textcolor{keyword}{typedef}\ tr1::uniform\_real<double>\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ uniform\_real\_distribution\_t;}
+\DoxyCodeLine{00012\ \textcolor{keyword}{typedef}\ tr1::variate\_generator<generator\_t,\ uniform\_real\_distribution\_t>\ uniform\_real\_variate\_t;}
+\DoxyCodeLine{00013\ }
+\DoxyCodeLine{00014\ \textcolor{keyword}{class\ }RandGen}
+\DoxyCodeLine{00015\ \{}
+\DoxyCodeLine{00016\ \ \ \ \ generator\_t\ sparfun\_rand;\ \textcolor{comment}{//engine}}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{void}*\ \ sparfun\_rand\_unif;\ }
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{void}\ *\ dist;\ \textcolor{comment}{//distribution}}
+\DoxyCodeLine{00019\ \ \ \ \ \textcolor{keywordtype}{double}\ GetTime();}
+\DoxyCodeLine{00020\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00021\ \ \ \ \ RandGen(Distributions\ d);}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ SetSeed(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ seed);}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classRandGen_a1964499a83bb7bd3ed0029e59d732730}{SetTimeSeed}}(\textcolor{keywordtype}{void});\ }
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{void}\ SetInterval(\textcolor{keywordtype}{double}\ min,\ \textcolor{keywordtype}{double}\ max);}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{double}\ Rand();}
+\DoxyCodeLine{00026\ \ \ \ \ \string~RandGen();}
+\DoxyCodeLine{00027\ \};}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00029\ }
+
+\end{DoxyCode}

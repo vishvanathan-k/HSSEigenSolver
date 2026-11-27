@@ -1,0 +1,129 @@
+Test
+Test.bak
+serialeigvec.txt
+# output.txt
+output_4lvl.txt
+# eigvec.txt
+disteigvec.txt
+serialoutput.txt
+distoutput.txt
+hpc*
+Testbench
+Testscale
+report*
+# output*
+*.out
+cilk.txt
+# Test*
+*.png
+*.zip
+external/
+
+# ==========================================
+# C++ Compilation Artifacts
+# ==========================================
+*.o
+*.obj
+*.ko
+*.elf
+*.slo
+*.lo
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Static & Shared Libraries
+*.a
+*.lib
+*.la
+*.lai
+*.so
+*.so.*
+*.dll
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Debugging and Profiling
+*.dSYM/
+*.su
+*.dwo
+*.pdb
+*.idb
+*.ilk
+*.map
+*.exp
+perf.data
+perf.data.old
+core
+core.*
+valgrind.log.*
+
+# Coverage (gcov / lcov)
+*.gcda
+*.gcno
+*.gcov
+coverage/
+coverage.info
+
+# ==========================================
+# Build Directories & Tooling
+# ==========================================
+# Common output folders
+bin/
+build/
+build-*/
+out/
+Release/
+Debug/
+
+# CMake specific
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+CMakeLists.txt.user
+CMakeUserPresets.json
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+Testing/
+
+# Make / Ninja / Vcpkg
+*.ninja
+.ninja_deps
+.ninja_log
+vcpkg_installed/
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.code-workspace
+
+# CLion / JetBrains
+.idea/
+cmake-build-*/
+
+# ==========================================
+# OS Specific
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

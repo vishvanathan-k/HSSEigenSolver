@@ -1,0 +1,36 @@
+\doxysection{distributed\+Routines.\+h}
+\hypertarget{distributedRoutines_8h_source}{}\label{distributedRoutines_8h_source}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ MPI\_HELPER\_FUNC}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ MPI\_HELPER\_FUNC}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include<bits/stdc++.h>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include<string.h>}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}BinTree.h"{}}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ "{}superDC.h"{}}}
+\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ "{}divide2.h"{}}}
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_desc.h"{}}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ "{}superdcmv\_cauchy.h"{}}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ "{}eigenmatrix.h"{}}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#include\ "{}secular.h"{}}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ "{}Generators.h"{}}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <sys/time.h>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#ifdef\ DIST}}
+\DoxyCodeLine{00017\ \textcolor{comment}{//\ extern\ "{}C"{}\{}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <mpi.h>}}
+\DoxyCodeLine{00019\ \textcolor{comment}{//\ \}}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keywordtype}{void}\ printHssTree(vector<vector<int>>\ level\_order\_nodes,\ vector<vector<int>>\ core\_map);}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{keywordtype}{void}\ serializeQNonLeaf(\doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}*\ serialze,\ \textcolor{keywordtype}{int}*\ T\_ORG,\ \textcolor{keywordtype}{double}*\ double\_buff);}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{keywordtype}{void}\ serializeQsizes(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}*\ serialize,\ \textcolor{keywordtype}{int}*\ buff,\ \textcolor{keywordtype}{bool}\ isleaf,\ pair<int,int>\ q0size);}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ pair<int,int>\ deserializeQsizes(\doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}*\ deserialize,\ \textcolor{keywordtype}{int}*\ buff);}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{keywordtype}{void}\ deserialzeQNonLeaf(\doxymbox{\hyperlink{classEIG__MAT}{EIG\_MAT}}*\ deserialze,\ \textcolor{keywordtype}{int}*\ T\_ORG,\ \textcolor{keywordtype}{double}*\ double\_buff);}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}
